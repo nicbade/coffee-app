@@ -20,7 +20,7 @@ struct CafeMapView: View {
             UserAnnotation()
             ForEach(cafes) { cafe in
                 Marker(cafe.name, coordinate: cafe.coordinate)
-                    .tint(Theme.terracotta)
+                    .tint(Theme.tangerine)
                     .tag(cafe.placeIdentifier)
             }
         }

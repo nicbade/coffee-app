@@ -6,7 +6,6 @@ struct MapScreen: View {
     @State private var locationService = LocationService()
     @State private var searchService = CafeSearchService()
     @State private var cafes: [Cafe] = []
-    @State private var selectedFilters: Set<CafeFilter> = []
     @State private var selectedCafeID: String?
     @State private var region = MKCoordinateRegion(
         center: CLLocationCoordinate2D(latitude: 39.7392, longitude: -104.9903),
@@ -18,18 +17,11 @@ struct MapScreen: View {
     @State private var searchedTownName: String?
     @State private var lastSearchCoordinate: CLLocationCoordinate2D?
 
-    private var visibleCafes: [Cafe] {
-        cafes.filter { $0.isVisible(filters: selectedFilters) }
-    }
-
     private var showsTownSearch: Bool {
         locationService.isDenied
     }
 
     private var emptyMessage: String {
-        if !selectedFilters.isEmpty {
-            return "No cafés match these filters yet. Cafés with no reviews stay hidden while a filter is on."
-        }
         if showsTownSearch, searchedTownName == nil {
             return "Search a town to see cafés."
         }
@@ -50,36 +42,34 @@ struct MapScreen: View {
                 }
 
                 CafeMapView(
-                    cafes: visibleCafes,
+                    cafes: cafes,
                     region: region,
                     selectedCafeID: $selectedCafeID
                 )
                 .frame(maxHeight: .infinity)
                 .accessibilitySortPriority(1)
 
-                FilterBar(selectedFilters: $selectedFilters)
-
                 if let errorMessage {
                     Text(errorMessage)
                         .font(.body)
-                        .foregroundStyle(Theme.coffeeBrown)
+                        .foregroundStyle(Theme.espresso)
                         .padding(.horizontal)
                         .padding(.top, 8)
                         .accessibilityLabel(errorMessage)
                 }
 
                 CafeListView(
-                    cafes: visibleCafes,
+                    cafes: cafes,
                     isLoading: isLoading,
                     emptyMessage: emptyMessage,
                     selectedCafeID: $selectedCafeID
                 )
                 .frame(maxHeight: .infinity)
             }
-            .background(Theme.cream)
+            .background(Theme.oatCream)
             .navigationTitle(navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(Theme.cream, for: .navigationBar)
+            .toolbarBackground(Theme.oatCream, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarColorScheme(.light, for: .navigationBar)
         }
@@ -94,11 +84,6 @@ struct MapScreen: View {
             guard let newLocation, locationService.isAuthorized else { return }
             searchNearbyIfNeeded(around: newLocation.coordinate)
         }
-        .onChange(of: selectedFilters) { _, _ in
-            if let selectedCafeID, !visibleCafes.contains(where: { $0.placeIdentifier == selectedCafeID }) {
-                self.selectedCafeID = nil
-            }
-        }
     }
 
     private var navigationTitle: String {
@@ -112,22 +97,22 @@ struct MapScreen: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Find cafés near you")
                 .font(.title2.weight(.semibold))
-                .foregroundStyle(Theme.coffeeBrown)
+                .foregroundStyle(Theme.espresso)
             Text("Allow location so the map can show nearby cafés.")
                 .font(.body)
-                .foregroundStyle(Theme.coffeeBrown)
+                .foregroundStyle(Theme.espresso)
             Button("Allow location") {
                 locationService.requestWhenInUse()
             }
             .font(.body.weight(.semibold))
             .frame(maxWidth: .infinity, minHeight: 44)
-            .foregroundStyle(Theme.cream)
-            .background(Theme.terracotta)
+            .foregroundStyle(Theme.espresso)
+            .background(Theme.tangerine)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .accessibilityHint("Asks for permission to use your location.")
         }
         .padding()
-        .background(Theme.cream)
+        .background(Theme.oatCream)
     }
 
     private func handleAuthorizationChange() {

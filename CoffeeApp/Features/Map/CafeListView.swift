@@ -11,13 +11,13 @@ struct CafeListView: View {
             if isLoading {
                 ProgressView("Looking for cafés")
                     .font(.body)
-                    .foregroundStyle(Theme.coffeeBrown)
+                    .foregroundStyle(Theme.espresso)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .accessibilityLabel("Looking for cafés")
             } else if cafes.isEmpty {
                 Text(emptyMessage)
                     .font(.body)
-                    .foregroundStyle(Theme.coffeeBrown)
+                    .foregroundStyle(Theme.espresso)
                     .multilineTextAlignment(.center)
                     .padding()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -26,24 +26,24 @@ struct CafeListView: View {
                 List(cafes, selection: $selectedCafeID) { cafe in
                     cafeRow(cafe)
                         .tag(cafe.placeIdentifier)
-                        .listRowBackground(Theme.cream)
+                        .listRowBackground(Theme.oatCream)
                 }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
             }
         }
-        .background(Theme.cream)
+        .background(Theme.oatCream)
     }
 
     private func cafeRow(_ cafe: Cafe) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(cafe.name)
                 .font(.headline)
-                .foregroundStyle(Theme.coffeeBrown)
+                .foregroundStyle(Theme.espresso)
             if let address = cafe.address, !address.isEmpty {
                 Text(address)
                     .font(.subheadline)
-                    .foregroundStyle(Theme.coffeeBrown.opacity(0.85))
+                    .foregroundStyle(Theme.espresso)
             }
         }
         .padding(.vertical, 6)

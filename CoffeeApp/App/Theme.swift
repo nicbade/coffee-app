@@ -1,7 +1,12 @@
 import SwiftUI
 
 enum Theme {
-    static let cream = Color(red: 246 / 255, green: 236 / 255, blue: 223 / 255)
-    static let terracotta = Color(red: 154 / 255, green: 74 / 255, blue: 34 / 255)
-    static let coffeeBrown = Color(red: 59 / 255, green: 36 / 255, blue: 24 / 255)
+    /// Text
+    static let espresso = Color(red: 43 / 255, green: 27 / 255, blue: 20 / 255)
+    /// Background
+    static let oatCream = Color(red: 246 / 255, green: 237 / 255, blue: 223 / 255)
+    /// Buttons, with espresso text
+    static let tangerine = Color(red: 232 / 255, green: 105 / 255, blue: 44 / 255)
+    /// Tags and loot. Use only with large or white text.
+    static let matcha = Color(red: 95 / 255, green: 122 / 255, blue: 90 / 255)
 }

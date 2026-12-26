@@ -9,12 +9,12 @@ struct TownSearchView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Location is off")
                 .font(.title2.weight(.semibold))
-                .foregroundStyle(Theme.coffeeBrown)
+                .foregroundStyle(Theme.espresso)
                 .accessibilityAddTraits(.isHeader)
 
             Text("Search by town to find cafés.")
                 .font(.body)
-                .foregroundStyle(Theme.coffeeBrown)
+                .foregroundStyle(Theme.espresso)
 
             TextField("Town name", text: $townName)
                 .font(.body)
@@ -24,10 +24,10 @@ struct TownSearchView: View {
                 .background(Color.white.opacity(0.7))
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
-                        .stroke(Theme.terracotta, lineWidth: 2)
+                        .stroke(Theme.tangerine, lineWidth: 2)
                 )
                 .clipShape(RoundedRectangle(cornerRadius: 12))
-                .foregroundStyle(Theme.coffeeBrown)
+                .foregroundStyle(Theme.espresso)
                 .submitLabel(.search)
                 .onSubmit(onSearch)
                 .accessibilityLabel("Town name")
@@ -37,14 +37,14 @@ struct TownSearchView: View {
                 HStack {
                     if isSearching {
                         ProgressView()
-                            .tint(Theme.cream)
+                            .tint(Theme.espresso)
                     }
                     Text(isSearching ? "Searching" : "Search town")
                         .font(.body.weight(.semibold))
                 }
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .foregroundStyle(Theme.cream)
-                .background(Theme.terracotta)
+                .foregroundStyle(Theme.espresso)
+                .background(Theme.tangerine)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
             }
             .disabled(isSearching || townName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -52,7 +52,7 @@ struct TownSearchView: View {
             .accessibilityHint("Finds cafés in the town you entered.")
         }
         .padding()
-        .background(Theme.cream)
+        .background(Theme.oatCream)
     }
 }
 

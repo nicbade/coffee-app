@@ -3,7 +3,7 @@ import SwiftUI
 struct RootView: View {
     var body: some View {
         MapScreen()
-            .tint(Theme.terracotta)
+            .tint(Theme.tangerine)
             .preferredColorScheme(.light)
     }
 }
