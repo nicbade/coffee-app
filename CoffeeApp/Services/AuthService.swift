@@ -10,6 +10,7 @@ final class AuthService {
     var isSignedIn = false
     var isBusy = false
     var errorMessage: String?
+    var statusMessage: String?
     var currentNonce: String?
 
     private var client: SupabaseClient?
@@ -19,12 +20,23 @@ final class AuthService {
 
     init() {
         guard let url = SupabaseConfig.url else { return }
-        client = SupabaseClient(supabaseURL: url, supabaseKey: SupabaseConfig.anonKey)
+        client = SupabaseClient(
+            supabaseURL: url,
+            supabaseKey: SupabaseConfig.anonKey,
+            options: SupabaseClientOptions(
+                auth: .init(redirectToURL: SupabaseConfig.redirectURL)
+            )
+        )
         listenForAuthChanges()
+    }
+
+    func handleOpenURL(_ url: URL) {
+        client?.handle(url)
     }
 
     func prepareAppleRequest(_ request: ASAuthorizationAppleIDRequest) {
         errorMessage = nil
+        statusMessage = nil
         let nonce = Self.randomNonce()
         currentNonce = nonce
         request.requestedScopes = [.fullName, .email]
@@ -43,8 +55,85 @@ final class AuthService {
         }
     }
 
+    func signInWithGoogle() async {
+        errorMessage = nil
+        statusMessage = nil
+        guard isConfigured, let client else {
+            errorMessage = "Add the Supabase URL and anon key in SupabaseConfig.swift, then try again."
+            return
+        }
+
+        isBusy = true
+        defer { isBusy = false }
+
+        do {
+            _ = try await client.auth.signInWithOAuth(
+                provider: .google,
+                redirectTo: SupabaseConfig.redirectURL
+            )
+            try? await ensureProfile(client: client)
+            isSignedIn = true
+        } catch {
+            if isGoogleCancel(error) {
+                return
+            }
+            errorMessage = "Could not sign in with Google. Turn on the Google provider in Supabase, add the Google client ID and secret, and add brewgoblin://auth-callback to Redirect URLs."
+        }
+    }
+
+    func signIn(email: String, password: String) async {
+        errorMessage = nil
+        statusMessage = nil
+        guard isConfigured, let client else {
+            errorMessage = "Add the Supabase URL and anon key in SupabaseConfig.swift, then try again."
+            return
+        }
+
+        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        isBusy = true
+        defer { isBusy = false }
+
+        do {
+            _ = try await client.auth.signIn(email: trimmedEmail, password: password)
+            try? await ensureProfile(client: client)
+            isSignedIn = true
+        } catch {
+            errorMessage = "Could not sign in with that email and password. Confirm the email provider is on, and that the email is confirmed."
+        }
+    }
+
+    func signUp(email: String, password: String) async {
+        errorMessage = nil
+        statusMessage = nil
+        guard isConfigured, let client else {
+            errorMessage = "Add the Supabase URL and anon key in SupabaseConfig.swift, then try again."
+            return
+        }
+
+        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        isBusy = true
+        defer { isBusy = false }
+
+        do {
+            let response = try await client.auth.signUp(
+                email: trimmedEmail,
+                password: password,
+                redirectTo: SupabaseConfig.redirectURL
+            )
+            if response.session != nil {
+                try? await ensureProfile(client: client)
+                isSignedIn = true
+            } else {
+                statusMessage = "Check your email to confirm the account, then sign in."
+            }
+        } catch {
+            errorMessage = "Could not create that account. Turn on the email provider in Supabase, then try again."
+        }
+    }
+
     func signOut() async {
         errorMessage = nil
+        statusMessage = nil
         guard let client else {
             isSignedIn = false
             return
@@ -169,5 +258,11 @@ final class AuthService {
 
     private static func sha256(_ input: String) -> String {
         SHA256.hash(data: Data(input.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
+    private func isGoogleCancel(_ error: Error) -> Bool {
+        let nsError = error as NSError
+        return nsError.domain == ASWebAuthenticationSessionError.errorDomain
+            && nsError.code == ASWebAuthenticationSessionError.canceledLogin.rawValue
     }
 }

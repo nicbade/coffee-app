@@ -9,6 +9,9 @@ enum SupabaseConfig {
     /// Publishable client key from the Supabase dashboard.
     static let anonKey = "sb_publishable__i--z7JHtsn88CnAGZa_LA_FdFulike"
 
+    /// App URL that Supabase Auth sends people back to after Google or email links.
+    static let redirectURL = URL(string: "brewgoblin://auth-callback")!
+
     static var url: URL? {
         guard isConfigured else { return nil }
         return URL(string: urlString)

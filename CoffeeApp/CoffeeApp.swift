@@ -8,6 +8,9 @@ struct CoffeeApp: App {
         WindowGroup {
             RootView()
                 .environment(auth)
+                .onOpenURL { url in
+                    auth.handleOpenURL(url)
+                }
         }
     }
 }
