@@ -1,13 +1,13 @@
 import Foundation
 
 /// Values the app reads to reach Supabase.
-/// Replace the placeholders. Do not invent a URL or key.
+/// The publishable key is the public client key.
 enum SupabaseConfig {
-    /// Project URL from the Supabase dashboard, for example `https://YOUR_PROJECT.supabase.co`.
-    static let urlString = "YOUR_SUPABASE_URL"
+    /// Project URL from the Supabase dashboard.
+    static let urlString = "https://paojpobmybivvszsobtp.supabase.co"
 
-    /// Anon public key from the Supabase dashboard.
-    static let anonKey = "YOUR_SUPABASE_ANON_KEY"
+    /// Publishable client key from the Supabase dashboard.
+    static let anonKey = "sb_publishable__i--z7JHtsn88CnAGZa_LA_FdFulike"
 
     static var url: URL? {
         guard isConfigured else { return nil }

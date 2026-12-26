@@ -10,12 +10,7 @@ The map, list, town search, and Brewgoblin colors stay.
 
 ## Supabase config
 
-The project URL and anon key are not set yet. Open `CoffeeApp/Config/SupabaseConfig.swift` and replace:
-
-- `YOUR_SUPABASE_URL`
-- `YOUR_SUPABASE_ANON_KEY`
-
-Do not invent values. The sign-in screen still appears while those placeholders are in place.
+The project URL and publishable client key live in `CoffeeApp/Config/SupabaseConfig.swift`.
 
 ## Database
 
