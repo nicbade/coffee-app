@@ -11,9 +11,10 @@ create table if not exists public.users (
   avatar text
 );
 
--- Cafe: id, name, address, lat, lng
+-- Cafe: id, name, address, lat, lng, MapKit place identifier
 create table if not exists public.cafes (
   id uuid primary key default gen_random_uuid(),
+  place_identifier text unique,
   name text not null,
   address text,
   lat double precision not null,
@@ -191,3 +192,50 @@ insert into public.loot (name, rule, target) values
   ('Early Bird', 'Review before 8 a.m. on 5 days', 5),
   ('Cold Snap', 'Review 5 iced drinks', 5)
 on conflict (name) do nothing;
+
+-- Cup photos. Existing projects that already ran this file should run reviews.sql.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'review-photos',
+  'review-photos',
+  true,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/heic', 'image/webp']
+)
+on conflict (id) do nothing;
+
+drop policy if exists "Anyone can read review photos" on storage.objects;
+create policy "Anyone can read review photos"
+  on storage.objects for select
+  using (bucket_id = 'review-photos');
+
+drop policy if exists "Users can upload their review photos" on storage.objects;
+create policy "Users can upload their review photos"
+  on storage.objects for insert
+  to authenticated
+  with check (
+    bucket_id = 'review-photos'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+drop policy if exists "Users can update their review photos" on storage.objects;
+create policy "Users can update their review photos"
+  on storage.objects for update
+  to authenticated
+  using (
+    bucket_id = 'review-photos'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  )
+  with check (
+    bucket_id = 'review-photos'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+drop policy if exists "Users can delete their review photos" on storage.objects;
+create policy "Users can delete their review photos"
+  on storage.objects for delete
+  to authenticated
+  using (
+    bucket_id = 'review-photos'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );

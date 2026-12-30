@@ -5,6 +5,7 @@ struct CafeListView: View {
     let isLoading: Bool
     let emptyMessage: String
     @Binding var selectedCafeID: String?
+    var onReview: (Cafe) -> Void
 
     var body: some View {
         Group {
@@ -36,20 +37,32 @@ struct CafeListView: View {
     }
 
     private func cafeRow(_ cafe: Cafe) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(cafe.name)
-                .font(.headline)
-                .foregroundStyle(Theme.espresso)
-            if let address = cafe.address, !address.isEmpty {
-                Text(address)
-                    .font(.subheadline)
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(cafe.name)
+                    .font(.headline)
                     .foregroundStyle(Theme.espresso)
+                if let address = cafe.address, !address.isEmpty {
+                    Text(address)
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.espresso)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(accessibilityLabel(for: cafe))
+            .accessibilityAddTraits(selectedCafeID == cafe.placeIdentifier ? .isSelected : [])
+
+            Button("Review") {
+                onReview(cafe)
+            }
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Theme.espresso)
+            .frame(minWidth: 44, minHeight: 44)
+            .accessibilityLabel("Review \(cafe.name)")
+            .accessibilityHint("Opens a cup review for this café.")
         }
         .padding(.vertical, 6)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(accessibilityLabel(for: cafe))
-        .accessibilityAddTraits(selectedCafeID == cafe.placeIdentifier ? .isSelected : [])
     }
 
     private func accessibilityLabel(for cafe: Cafe) -> String {

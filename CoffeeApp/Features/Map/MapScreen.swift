@@ -4,6 +4,7 @@ import SwiftUI
 
 struct MapScreen: View {
     @Environment(AuthService.self) private var auth
+    @Environment(CafeCatalog.self) private var catalog
     @State private var locationService = LocationService()
     @State private var searchService = CafeSearchService()
     @State private var cafes: [Cafe] = []
@@ -17,6 +18,7 @@ struct MapScreen: View {
     @State private var townName = ""
     @State private var searchedTownName: String?
     @State private var lastSearchCoordinate: CLLocationCoordinate2D?
+    @State private var reviewCafe: Cafe?
 
     private var showsTownSearch: Bool {
         locationService.isDenied
@@ -59,11 +61,32 @@ struct MapScreen: View {
                         .accessibilityLabel(errorMessage)
                 }
 
+                if let selectedCafe {
+                    Button {
+                        reviewCafe = selectedCafe
+                    } label: {
+                        Text("Review this cup")
+                            .font(.body.weight(.semibold))
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .foregroundStyle(Theme.espresso)
+                            .background(Theme.tangerine)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                    .padding(.horizontal)
+                    .padding(.top, 8)
+                    .accessibilityLabel("Review this cup")
+                    .accessibilityHint("Opens a review for \(selectedCafe.name).")
+                }
+
                 CafeListView(
                     cafes: cafes,
                     isLoading: isLoading,
                     emptyMessage: emptyMessage,
-                    selectedCafeID: $selectedCafeID
+                    selectedCafeID: $selectedCafeID,
+                    onReview: { cafe in
+                        selectedCafeID = cafe.placeIdentifier
+                        reviewCafe = cafe
+                    }
                 )
                 .frame(maxHeight: .infinity)
             }
@@ -85,6 +108,9 @@ struct MapScreen: View {
                     .accessibilityHint("Signs you out of Brewgoblin.")
                 }
             }
+            .navigationDestination(item: $reviewCafe) { cafe in
+                AddReviewView(existing: nil, startingCafe: cafe) { _ in }
+            }
         }
         .onAppear {
             locationService.requestWhenInUse()
@@ -97,6 +123,13 @@ struct MapScreen: View {
             guard let newLocation, locationService.isAuthorized else { return }
             searchNearbyIfNeeded(around: newLocation.coordinate)
         }
+        .onChange(of: cafes) { _, newCafes in
+            catalog.cafes = newCafes
+        }
+    }
+
+    private var selectedCafe: Cafe? {
+        cafes.first { $0.placeIdentifier == selectedCafeID }
     }
 
     private var navigationTitle: String {
@@ -196,4 +229,5 @@ struct MapScreen: View {
 #Preview {
     MapScreen()
         .environment(AuthService())
+        .environment(CafeCatalog())
 }

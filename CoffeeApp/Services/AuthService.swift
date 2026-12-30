@@ -12,11 +12,15 @@ final class AuthService {
     var errorMessage: String?
     var statusMessage: String?
     var currentNonce: String?
+    var userID: UUID?
 
     private var client: SupabaseClient?
     private var listenTask: Task<Void, Never>?
 
     var isConfigured: Bool { SupabaseConfig.isConfigured }
+
+    /// Shared client for signed-in reads and writes.
+    var supabaseClient: SupabaseClient? { client }
 
     init() {
         guard let url = SupabaseConfig.url else { return }
@@ -72,6 +76,7 @@ final class AuthService {
                 redirectTo: SupabaseConfig.redirectURL
             )
             try? await ensureProfile(client: client)
+            await refreshUserID()
             isSignedIn = true
         } catch {
             if isGoogleCancel(error) {
@@ -96,6 +101,7 @@ final class AuthService {
         do {
             _ = try await client.auth.signIn(email: trimmedEmail, password: password)
             try? await ensureProfile(client: client)
+            await refreshUserID()
             isSignedIn = true
         } catch {
             errorMessage = "Could not sign in with that email and password. Confirm the email provider is on, and that the email is confirmed."
@@ -122,6 +128,7 @@ final class AuthService {
             )
             if response.session != nil {
                 try? await ensureProfile(client: client)
+                await refreshUserID()
                 isSignedIn = true
             } else {
                 statusMessage = "Check your email to confirm the account, then sign in."
@@ -143,6 +150,7 @@ final class AuthService {
         do {
             try await client.auth.signOut()
             isSignedIn = false
+            userID = nil
         } catch {
             errorMessage = "Could not sign out. Try again."
         }
@@ -154,6 +162,7 @@ final class AuthService {
             for await (_, session) in client.auth.authStateChanges {
                 guard let self else { return }
                 self.isSignedIn = session != nil
+                self.userID = session?.user.id
             }
         }
     }
@@ -206,11 +215,20 @@ final class AuthService {
             }
 
             try? await ensureProfile(client: client)
+            await refreshUserID()
             isSignedIn = true
             errorMessage = nil
         } catch {
             errorMessage = "Could not sign in. Check the Supabase URL, anon key, and Apple provider."
         }
+    }
+
+    private func refreshUserID() async {
+        guard let client else {
+            userID = nil
+            return
+        }
+        userID = try? await client.auth.session.user.id
     }
 
     private func ensureProfile(client: SupabaseClient) async throws {
