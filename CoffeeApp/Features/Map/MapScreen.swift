@@ -90,6 +90,7 @@ struct MapScreen: View {
                 )
                 .frame(maxHeight: .infinity)
             }
+            .padding(.bottom, 8)
             .background(Theme.oatCream)
             .navigationTitle(navigationTitle)
             .navigationBarTitleDisplayMode(.inline)

@@ -22,12 +22,12 @@ struct AddReviewView: View {
             VStack(alignment: .leading, spacing: 20) {
                 cafePicker
                 drinkField
-                icedToggle
-                beanCountryField
                 BeanRatingView(rating: $draft.rating)
+                noteField
                 FlavorTagPicker(selected: $draft.flavorTags)
                 photoSection
-                noteField
+                icedToggle
+                beanCountryField
 
                 if let message = localError ?? reviews.errorMessage {
                     Text(message)
@@ -58,6 +58,7 @@ struct AddReviewView: View {
         .toolbarBackground(Theme.oatCream, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(.light, for: .navigationBar)
+        .toolbar(.hidden, for: .tabBar)
         .onAppear(perform: loadIfNeeded)
         .onChange(of: pickerItem) { _, item in
             Task { await loadPhoto(item) }

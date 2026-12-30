@@ -107,6 +107,7 @@ struct ReviewDetailView: View {
         .toolbarBackground(Theme.oatCream, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(.light, for: .navigationBar)
+        .toolbar(.hidden, for: .tabBar)
         .navigationDestination(isPresented: $showEditor) {
             AddReviewView(existing: current, startingCafe: nil) { updated in
                 current = updated
