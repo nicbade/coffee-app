@@ -5,6 +5,8 @@ import UIKit
 struct AddReviewView: View {
     var existing: SavedReview?
     var startingCafe: Cafe?
+    var hidesTabBar = true
+    var resetsAfterSave = false
     var onSaved: (SavedReview) -> Void
 
     @Environment(CafeCatalog.self) private var catalog
@@ -58,7 +60,7 @@ struct AddReviewView: View {
         .toolbarBackground(Theme.oatCream, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(.light, for: .navigationBar)
-        .toolbar(.hidden, for: .tabBar)
+        .toolbar(hidesTabBar ? .hidden : .automatic, for: .tabBar)
         .onAppear(perform: loadIfNeeded)
         .onChange(of: pickerItem) { _, item in
             Task { await loadPhoto(item) }
@@ -79,7 +81,7 @@ struct AddReviewView: View {
                 .foregroundStyle(Theme.espresso)
 
             if catalog.cafes.isEmpty, draft.cafe == nil {
-                Text("Find a café on the map first.")
+                Text("Find a café on Explore first.")
                     .font(.body)
                     .foregroundStyle(Theme.espresso)
             } else {
@@ -267,6 +269,14 @@ struct AddReviewView: View {
         }
     }
 
+    private func resetForm() {
+        draft = ReviewDraft()
+        pickerItem = nil
+        localError = nil
+        didLoad = false
+        loadIfNeeded()
+    }
+
     private func loadIfNeeded() {
         guard !didLoad else { return }
         didLoad = true
@@ -311,7 +321,11 @@ struct AddReviewView: View {
         do {
             let saved = try await reviews.save(draft: draft, existing: existing)
             onSaved(saved)
-            dismiss()
+            if resetsAfterSave {
+                resetForm()
+            } else {
+                dismiss()
+            }
         } catch {
             localError = error.localizedDescription
         }

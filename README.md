@@ -4,9 +4,14 @@ SwiftUI app for iOS 18 and later. Review cups of coffee. Nearby cafés stay on t
 
 ## This step
 
-Add, view, edit, and delete your own cup reviews. A review has a café, drink, 1 to 5 beans, flavor tags, photo, and note.
+Five tabs after sign-in: Feed, Explore, Review, Hoard, and Profile.
 
-The map, café address list, sign-in, and Brewgoblin colors stay. The café address list is the non-map alternative.
+- Feed and Hoard say those screens come later.
+- Explore is the nearby-café map and the café address list.
+- Review opens the cup form and keeps the tab bar visible.
+- Profile shows My reviews and Sign out.
+
+The map, café address list, sign-in, cup reviews, and Brewgoblin colors stay. The café address list is the non-map alternative.
 
 ## Supabase config
 
@@ -27,8 +32,8 @@ Signed-in users can read cafés and reviews. A signed-in user can edit only thei
 Open `CoffeeApp.xcodeproj` in Xcode, pick an iPhone simulator or device, and run.
 
 - Sign in.
-- Allow location to see nearby cafés on the map and in the list.
+- Check the five tabs: Feed, Explore, Review, Hoard, Profile.
+- On Explore, allow location to see nearby cafés on the map and in the list.
 - Deny location to search by town.
-- Pick a café, then tap Review this cup. Fill drink, beans, and a note, then save.
-- Open My reviews to view, edit, or delete your reviews.
-- Use Sign out to return to the sign-in screen.
+- Open Review to add a cup. Fill drink, beans, and a note, then save.
+- Open Profile to view, edit, or delete your reviews, then Sign out.
