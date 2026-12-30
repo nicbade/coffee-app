@@ -3,7 +3,6 @@ import MapKit
 import SwiftUI
 
 struct MapScreen: View {
-    @Environment(AuthService.self) private var auth
     @Environment(CafeCatalog.self) private var catalog
     @State private var locationService = LocationService()
     @State private var searchService = CafeSearchService()
@@ -97,18 +96,6 @@ struct MapScreen: View {
             .toolbarBackground(Theme.oatCream, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarColorScheme(.light, for: .navigationBar)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Sign out") {
-                        Task { await auth.signOut() }
-                    }
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(Theme.espresso)
-                    .disabled(auth.isBusy)
-                    .accessibilityLabel("Sign out")
-                    .accessibilityHint("Signs you out of Brewgoblin.")
-                }
-            }
             .navigationDestination(item: $reviewCafe) { cafe in
                 AddReviewView(existing: nil, startingCafe: cafe) { _ in }
             }
@@ -229,6 +216,5 @@ struct MapScreen: View {
 
 #Preview {
     MapScreen()
-        .environment(AuthService())
         .environment(CafeCatalog())
 }

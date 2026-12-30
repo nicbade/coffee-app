@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct MyReviewsView: View {
+    var showsProfileChrome = false
+
     @Environment(AuthService.self) private var auth
     @Environment(ReviewService.self) private var reviews
     @State private var showAdd = false
@@ -16,10 +18,13 @@ struct MyReviewsView: View {
                         .accessibilityLabel("Loading reviews")
                 } else if reviews.reviews.isEmpty {
                     VStack(spacing: 16) {
+                        if showsProfileChrome {
+                            settingsPlaceholder
+                        }
                         Text("No reviews yet.")
                             .font(.title2.weight(.semibold))
                             .foregroundStyle(Theme.espresso)
-                        Text("Pick a café on the map, then add a cup review.")
+                        Text("Open Explore to find a café, then add a cup review.")
                             .font(.body)
                             .foregroundStyle(Theme.espresso)
                             .multilineTextAlignment(.center)
@@ -29,6 +34,10 @@ struct MyReviewsView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     List {
+                        if showsProfileChrome {
+                            settingsPlaceholder
+                                .listRowBackground(Theme.oatCream)
+                        }
                         ForEach(reviews.reviews) { saved in
                             NavigationLink {
                                 ReviewDetailView(saved: saved) {}
@@ -44,7 +53,7 @@ struct MyReviewsView: View {
                 }
             }
             .background(Theme.oatCream)
-            .navigationTitle("My reviews")
+            .navigationTitle(showsProfileChrome ? "Profile" : "My reviews")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Theme.oatCream, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
@@ -59,15 +68,17 @@ struct MyReviewsView: View {
                     .accessibilityLabel("Add review")
                     .accessibilityHint("Opens a form for a new cup review.")
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Sign out") {
-                        Task { await auth.signOut() }
+                if showsProfileChrome {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Sign out") {
+                            Task { await auth.signOut() }
+                        }
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Theme.espresso)
+                        .disabled(auth.isBusy)
+                        .accessibilityLabel("Sign out")
+                        .accessibilityHint("Signs you out of Brewgoblin.")
                     }
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(Theme.espresso)
-                    .disabled(auth.isBusy)
-                    .accessibilityLabel("Sign out")
-                    .accessibilityHint("Signs you out of Brewgoblin.")
                 }
             }
             .navigationDestination(isPresented: $showAdd) {
@@ -80,6 +91,20 @@ struct MyReviewsView: View {
                 await reviews.loadMyReviews()
             }
         }
+    }
+
+    private var settingsPlaceholder: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Settings")
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(Theme.espresso)
+                .accessibilityAddTraits(.isHeader)
+            Text("Username, avatar, and more settings come later.")
+                .font(.body)
+                .foregroundStyle(Theme.espresso)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 8)
     }
 
     private var addButton: some View {
