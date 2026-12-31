@@ -4,14 +4,15 @@ SwiftUI app for iOS 18 and later. Review cups of coffee. Nearby cafés stay on t
 
 ## This step
 
-Five tabs after sign-in: Feed, Explore, Review, Hoard, and Profile.
+After sign-in the app opens on Feed.
 
-- Feed and Hoard say those screens come later.
+- Feed shows The Goblin Den and Recent brews from your own cup reviews.
 - Explore is the nearby-café map and the café address list.
 - Review opens the cup form and keeps the tab bar visible.
+- Hoard still says badges and progress come later.
 - Profile shows My reviews and Sign out.
 
-The map, café address list, sign-in, cup reviews, and Brewgoblin colors stay. The café address list is the non-map alternative.
+The five tabs stay Feed, Explore, Review, Hoard, and Profile. Hoard keeps the treasure chest icon. The map, café address list, sign-in, cup reviews, and Brewgoblin colors stay. The café address list is the non-map alternative.
 
 ## Supabase config
 
@@ -31,9 +32,11 @@ Signed-in users can read cafés and reviews. A signed-in user can edit only thei
 
 Open `CoffeeApp.xcodeproj` in Xcode, pick an iPhone simulator or device, and run.
 
-- Sign in.
+- Sign in. Feed opens on The Goblin Den.
+- Allow location to see your city on the Feed chip. Deny location, then tap Find cafés to open Explore and town search.
+- If you have no cups yet, Feed says the journal is empty. Open Explore, pick a café, then Review to add a cup.
+- Return to Feed. Recent brews shows your real cups, not sample cards. Tap a card to see the café address.
+- Log a cup opens Review. Explore cafés opens Explore. My journal opens Profile.
+- Hoard is still the placeholder, with the treasure chest icon.
 - Check the five tabs: Feed, Explore, Review, Hoard, Profile.
-- On Explore, allow location to see nearby cafés on the map and in the list.
-- Deny location to search by town.
-- Open Review to add a cup. Fill drink, beans, and a note, then save.
 - Open Profile to view, edit, or delete your reviews, then Sign out.
