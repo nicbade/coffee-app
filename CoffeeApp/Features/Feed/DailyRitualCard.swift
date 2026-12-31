@@ -63,7 +63,7 @@ struct DailyRitualCard: View {
             .accessibilityLabel("Explore cafés")
             .accessibilityHint("Opens the nearby café map and address list.")
         }
-        .padding(24)
+        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.feedDen)
         .overlay(alignment: .bottomTrailing) {
@@ -96,7 +96,7 @@ struct DailyRitualCard: View {
             .padding(14)
         }
         .frame(maxWidth: .infinity)
-        .frame(minHeight: 180)
+        .frame(minHeight: 148)
         .clipped()
     }
 
@@ -113,7 +113,7 @@ struct DailyRitualCard: View {
                     fallbackCover
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: 180, maxHeight: 220)
+            .frame(maxWidth: .infinity, minHeight: 148, maxHeight: 180)
             .clipped()
             .accessibilityLabel("Latest cup photo")
         } else {
@@ -134,7 +134,7 @@ struct DailyRitualCard: View {
                 .foregroundStyle(Theme.feedRitualBody)
                 .accessibilityHidden(true)
         }
-        .frame(maxWidth: .infinity, minHeight: 180, maxHeight: 220)
+        .frame(maxWidth: .infinity, minHeight: 148, maxHeight: 180)
     }
 
     private var goblinStamp: some View {

@@ -87,7 +87,12 @@ struct FeedReviewCard: View {
     }
 
     private var cardDate: String {
-        saved.review.createdAt.formatted(.dateTime.month(.abbreviated).day())
+        saved.review.createdAt.formatted(
+            Date.FormatStyle()
+                .month(.abbreviated)
+                .day()
+                .locale(Locale(identifier: "en_US"))
+        )
     }
 
     private var cardLabel: String {

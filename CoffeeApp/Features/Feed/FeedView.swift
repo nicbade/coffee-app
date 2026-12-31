@@ -14,7 +14,7 @@ struct FeedView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 20) {
                     topBar
                     denIntro
                     DailyRitualCard(
@@ -26,7 +26,7 @@ struct FeedView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 12)
-                .padding(.bottom, 28)
+                .padding(.bottom, 96)
             }
             .background(Theme.feedShell)
             .toolbar(.hidden, for: .navigationBar)
@@ -66,6 +66,8 @@ struct FeedView: View {
                     .font(.title2.weight(.bold))
                     .fontDesign(.serif)
                     .foregroundStyle(Theme.feedInk)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .accessibilityAddTraits(.isHeader)
             }
             .accessibilityElement(children: .combine)
@@ -275,7 +277,13 @@ struct FeedView: View {
     }
 
     private var todayLine: String {
-        Date.now.formatted(.dateTime.weekday(.wide).month(.wide).day())
+        Date.now.formatted(
+            Date.FormatStyle()
+                .weekday(.wide)
+                .month(.wide)
+                .day()
+                .locale(Locale(identifier: "en_US"))
+        )
     }
 
     private var locationChipTitle: String {
