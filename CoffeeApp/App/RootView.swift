@@ -26,7 +26,7 @@ struct RootView: View {
 }
 
 private struct SignedInView: View {
-    @State private var selectedTab: AppTab = .explore
+    @State private var selectedTab: AppTab = .feed
 
     init() {
         applyTabBarAppearance()
@@ -34,7 +34,7 @@ private struct SignedInView: View {
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            FeedView()
+            FeedView(selectedTab: $selectedTab)
                 .tabItem {
                     Label("Feed", systemImage: selectedTab == .feed ? "house.fill" : "house")
                 }
